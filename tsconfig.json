@@ -1,0 +1,46 @@
+{
+  // "extends": "plasmo/templates/tsconfig.base",
+  "exclude": ["node_modules", "build", "playwright-report", "test-results"],
+  "include": [".plasmo/index.d.ts", "./**/*.ts", "./**/*.tsx"],
+  "compilerOptions": {
+    "target": "ESNext",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+
+    // 作用：保留 JSX 语法，交给 Plasmo/Parcel 编译（tsc 只做类型检查）。
+    "jsx": "preserve",
+
+    // 作用：TS6 起 types 默认 []，不再自动纳入 node_modules/@types；显式列出所需全局类型。
+    "types": ["chrome", "node", "react", "react-dom"],
+
+    // 作用：映射 Plasmo 的 ~ 别名，使 ~lib/* 指向项目 lib 目录。
+    "paths": { "~lib/*": ["./lib/*"] },
+
+    // 作用：表示 TypeScript 只做类型检查，不动模块语法；同时 moduleResolution 强制为 Bundler 。
+    // 意义：配合现代前端构建工具工作。
+    "module": "Preserve", 
+
+    // "declaration": true, // 必须：激活声明文件规则
+    // "isolatedDeclarations": true, // 必须：允许独立生成 .d.ts
+
+    // 作用：禁止“需要生成运行时代码”的 TS 语法。
+    // 意义：配合现代前端构建工具为了追求极致的编译速度，采用了 “类型剥离（Type Stripping）” 的策略。
+    "erasableSyntaxOnly": true,
+
+    // 作用：带 type 修饰符的 import/export 语句一律擦除。
+    // 意义：有很多复杂的编译问题难以解决，干脆不解决直接强控用户行为。
+    "verbatimModuleSyntax": true,
+
+    "strict": true,
+
+    // 作用：数组/对象索引访问强制加 undefined 检查
+    // 意义：类型安全检查的健壮性体现
+    "noUncheckedIndexedAccess": true,
+
+    // 作用：tsc 只类型检查，不编译输出
+    "noEmit": true,
+
+    // 作用：跳过的是声明文件（ .d.ts ）内部的自洽性检查，官方标记为 Recommended
+    // 意义：.d.ts 文件内部经常报错，场景复杂，索性跳过类型检查，其它文件使用时依然报错
+    "skipLibCheck": true
+  }
+}

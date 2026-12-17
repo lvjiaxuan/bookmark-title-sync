@@ -1,0 +1,39 @@
+{
+  "name": "bookmark-title-sync",
+  "displayName": "书签标题同步",
+  "version": "1.0.0",
+  "description": "访问已收藏网页时，自动同步书签标题。",
+  "author": "bookmark-title-sync",
+  "private": true,
+  "scripts": {
+    "dev": "plasmo dev",
+    "build": "plasmo build",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "npm run build && playwright test",
+    "test:install": "playwright install chromium"
+  },
+  "dependencies": {
+    "plasmo": "^0.90.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^6.0.3"
+  },
+  "manifest": {
+    "permissions": [
+      "bookmarks",
+      "tabs",
+      "storage",
+      "notifications"
+    ]
+  },
+  "overrides": {
+    "@mischnic/json-sourcemap": "0.1.0"
+  }
+}
