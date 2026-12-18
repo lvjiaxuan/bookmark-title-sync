@@ -38,9 +38,16 @@ export const test = base.extend<{
     const server = http.createServer((request, response) => {
       const pathname = new URL(request.url ?? "/", "http://localhost").pathname
       const title = pathname === "/" ? "首页" : `页面 ${pathname}`
+      const scripts: Record<string, string> = {
+        "/dynamic": "<script>setTimeout(() => { document.title = '动态标题' }, 200)</script>",
+        "/flicker":
+          "<script>setTimeout(() => { document.title = '加载中' }, 100); setTimeout(() => { document.title = '稳定标题' }, 250)</script>",
+        "/unstable":
+          "<script>let count = 0; const timer = setInterval(() => { count += 1; document.title = `持续变化 ${count}`; if (count >= 18) { clearInterval(timer); window.__titleDone = true } }, 150)</script>"
+      }
       response.writeHead(200, { "content-type": "text/html; charset=utf-8" })
       response.end(
-        `<!doctype html><title>${title}</title><body><h1>${title}</h1>${pathname === "/dynamic" ? "<script>setTimeout(() => { document.title = '动态标题' }, 200)</script>" : ""}</body>`
+        `<!doctype html><title>${title}</title><body><h1>${title}</h1>${scripts[pathname] ?? ""}</body>`
       )
     })
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve))

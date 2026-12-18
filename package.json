@@ -1,7 +1,7 @@
 {
   "name": "bookmark-title-sync",
   "displayName": "书签标题同步",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "访问已收藏网页时，自动同步书签标题。",
   "author": "bookmark-title-sync",
   "private": true,

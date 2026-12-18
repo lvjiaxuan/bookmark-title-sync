@@ -6,6 +6,7 @@
 
 - 仅在网页 URL 与书签 URL 完全一致时匹配书签。
 - 多个书签指向同一 URL 时，会一起更新标题，只发一次通知。
+- 标题变化会先防抖 500ms，稳定后再同步；如果标题在 2s 内仍未停止变化，则放弃本次同步和通知，直到页面重新加载或地址变化。
 - 标题变化后通过系统通知提示，通知包含旧标题和新标题。
 - popup 提供“标题更新时通知”开关，默认开启；关闭后仍同步标题，但不发通知。
 - 只更新书签标题，不改变 URL、所在文件夹或其他书签属性。
@@ -54,11 +55,12 @@ npm run test:install
 npm run test:e2e
 ```
 
-测试会先构建生产版本，再用 Playwright 的 Chromium 持久化上下文加载扩展，覆盖 popup 开关、标题同步、精确 URL 匹配、关闭通知和动态标题更新。
+测试会先构建生产版本，再用 Playwright 的 Chromium 持久化上下文加载扩展，覆盖 popup 开关、标题同步、精确 URL 匹配、关闭通知、动态标题更新、防抖以及标题持续变化超过 2s 时放弃同步。
 
 ## 实现说明
 
-- 后台 service worker 监听 `chrome.tabs.onUpdated`，通过 `chrome.bookmarks.search` 查找精确 URL 的书签并调用 `chrome.bookmarks.update`。
+- 后台 service worker 监听 `chrome.tabs.onUpdated`，按标签页对标题变化做 500ms 防抖；同一轮变化从首次标题更新起 2s 内仍未稳定（防抖未触发）时，标记该标签页本轮不再同步和通知，导航（`loading` / URL 变化）或标签页关闭时重置。
+- 防抖触发后通过 `chrome.bookmarks.search` 查找精确 URL 的书签并调用 `chrome.bookmarks.update`。
 - 通知开关保存在 `chrome.storage.sync`。
 - 清单权限：`bookmarks`、`tabs`、`storage`、`notifications`，没有网页注入或主机权限。
 - `package.json` 的 `overrides` 将 `@mischnic/json-sourcemap` 固定为 `0.1.0`，以兼容 Plasmo 0.90.5 使用的旧版 Parcel/Lezer 解析器。

@@ -151,6 +151,46 @@ test.describe("bookmark title sync", () => {
     await page.goto(url)
 
     await expect.poll(() => bookmarkTitle(worker, bookmarkId)).toBe("动态标题")
-    await expect.poll(async () => (await state(worker)).notifications.length).toBe(2)
+    await expect.poll(async () => (await state(worker)).notifications.length).toBe(1)
+  })
+
+  test("debounces rapid title changes and only syncs the settled title", async ({
+    context,
+    testServer
+  }) => {
+    const worker = await setupSpy(context)
+    const url = `${testServer.url}/flicker`
+    const bookmarkId = await createBookmark(worker, "旧标题", url)
+
+    const page = await context.newPage()
+    await page.goto(url)
+
+    await expect.poll(() => bookmarkTitle(worker, bookmarkId)).toBe("稳定标题")
+    await page.waitForTimeout(700)
+    const syncState = await state(worker)
+    expect(syncState.updates).toHaveLength(1)
+    expect(syncState.notifications).toHaveLength(1)
+    expect(syncState.notifications[0]).toMatchObject({
+      message: expect.stringContaining("稳定标题")
+    })
+  })
+
+  test("skips sync and notification when title keeps changing beyond 2s", async ({
+    context,
+    testServer
+  }) => {
+    const worker = await setupSpy(context)
+    const url = `${testServer.url}/unstable`
+    const bookmarkId = await createBookmark(worker, "旧标题", url)
+
+    const page = await context.newPage()
+    await page.goto(url)
+    await page.waitForFunction(() => (window as any).__titleDone === true)
+    await page.waitForTimeout(800)
+
+    expect(await bookmarkTitle(worker, bookmarkId)).toBe("旧标题")
+    const syncState = await state(worker)
+    expect(syncState.updates).toHaveLength(0)
+    expect(syncState.notifications).toHaveLength(0)
   })
 })
